@@ -11,10 +11,13 @@ Common issues and solutions when working with Unreal Engine Online Subsystem & S
 
 ---
 
-### ❓ `CreateSession` or `JoinGameSession` fails silently
+### ❓ `CreateSession` or `JoinGameSession` fails or does nothing
 **Solution:**
-- Always ensure any previous session is cleanly destroyed before creating or joining a new one. Call `DestroySession()` and wait for `OnDestroySessionCompleteEvent` before initiating a new session.
-- Ensure the GameMode has `bUseSeamlessTravel = true` and that maps specify `?listen` when hosting.
+- Filter the Output Log by **`LogSFSteamSessions`**: the plugin writes there why a request failed or was ignored.
+- `the local player has no online id`: Steam is not running, or the user is not logged in.
+- `another create or join is still running`: a previous request has not finished. Disable the button until its event fires.
+- `Cannot travel to '...': the level does not exist`: check the level path and, in packaged builds, the list of maps to include.
+- You do not need to call `DestroySession` before creating or joining: the plugin leaves the previous session first.
 
 ---
 
@@ -26,10 +29,17 @@ Common issues and solutions when working with Unreal Engine Online Subsystem & S
 
 ---
 
+### ❓ The session is created or found, but nobody can connect
+**Solution:**
+- Look for `failed to Listen` or `Error creating network driver` in the log. The `NetDriverDefinitions` line of `DefaultEngine.ini` is missing or wrong: copy it again from [Installation & Setup](installation-setup.md#project-and-engine-configuration).
+- The fallback key is `DriverClassNameFallback`. If it is misspelled, the game cannot use LAN when Steam is not running.
+
+---
+
 ### ❓ `GetSteamAvatar` returns null
 **Solution:**
 - Ensure the target `PlayerState` has connected via Steam (has a valid `UniqueNetId`).
-- Avatars are fetched asynchronously from Steam API servers; the subsystem automatically caches loaded textures to protect against Garbage Collector destruction.
+- Steam downloads avatars asynchronously. The first call for a player who is not your friend can return `null`: call it again a moment later. Once loaded, the texture is cached and protected against Garbage Collection.
 
 ---
 
@@ -41,4 +51,4 @@ If the Steam client is not running, the project falls back to the `NULL` (LAN) O
 
 ### ❓ Travel to the gameplay map fails only in packaged builds
 **Solution:**
-Add all session maps to **Project Settings > Packaging > List of maps to include in a packaged build**.
+Add all session maps to **Project Settings > Packaging > List of maps to include in a packaged build**. The plugin logs an error with the path of the missing level.
