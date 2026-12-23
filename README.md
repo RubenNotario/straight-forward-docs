@@ -27,7 +27,7 @@ Straight Forward Solid Systems is built on a core principle: **solving common ga
 
 Every plugin includes a **`Levels/HowToUse`** demo room (Third Person or First Person template) with documentation panels, plus example Blueprints and widgets that show every node used.
 
-**Supported engine version:** Unreal Engine 5.8.
+**Supported engine versions:** see the **Overview** page of each plugin.
 
 ---
 

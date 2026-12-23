@@ -45,4 +45,4 @@ Built under the **Straight Forward Solid Systems** philosophy, it provides decou
 
 **Demo controls:** TAB or ESC opens the pause menu in the gameplay levels (Resume / Main Menu). Quit from **Exit** in the main menu.
 
-**Supported engine version:** Unreal Engine 5.8. **Platform:** Windows (Win64). Steam features need the Steam client running (see [Installation & Setup](installation-setup.md#packaging-checklist)).
+**Supported engine versions:** Unreal Engine 5.8 and 5.9. **Platform:** Windows (Win64). Steam features need the Steam client running (see [Installation & Setup](installation-setup.md#packaging-checklist)).
