@@ -49,20 +49,29 @@ The active [Configuration Profile](configuration-profile.md) can hide rows (`Hid
 ## 🚀 Quick Set Library (`USFUpscalerLibrary`)
 
 - **`SetAndApplyUpscalerMode(Type, Mode)`**, **`SetAndApplyFrameGeneration(Multiplier)`**, **`SetAndApplyRayReconstruction(bEnabled)`**, **`SetAndApplyFSRVersion(Version)`**, **`SetAndApplyDLSSPreset(Preset)`**, **`SetAndApplyHardwareRayTracing(bEnabled)`**: set, apply and save.
-- **`IsDLSSSupported()`**, **`IsFSRSupported()`**, **`IsFSR4Supported()`**, **`IsFrameGenerationSupported()`**, **`IsRayReconstructionSupported()`**, **`IsHardwareRayTracingSupported()`** *(bool)*.
+- **`IsDLSSSupported()`**, **`IsFSRSupported()`**, **`IsFSR4Supported()`**, **`IsFrameGenerationSupported()`**, **`IsRayReconstructionSupported()`**, **`IsHardwareRayTracingSupported()`**, **`IsHardwareRayTracingSupportedByGPU()`**, **`IsHardwareRayTracingDisabledByProject()`** *(bool)*.
 - **`IsUpscalerModeSupported(Type, Mode)`**, **`IsFrameGenerationModeSupported(Multiplier)`** *(bool)*.
 - **`GetSupportedUpscalers()`**, **`GetSupportedModes(Type)`**, **`GetSupportedFrameGeneration(Type)`**: ready-made option lists for your own menus.
+- **`SetPathTracingPreview(bEnabled)`**, **`IsPathTracingPreviewEnabled()`**, **`IsPathTracingSupported()`**: shows the path tracer in the game viewport for screenshots and comparisons (not real time, not saved). Not part of the menu.
 
 ---
 
-## 💾 `USFUpscalerSettings` (Game User Settings)
+## 💾 `USFUpscalerUserSettings` (player settings, no setup)
 
-- **`GetSFUpscalerSettings()`**: Returns the settings object (requires the ini setup).
+- **`Get SF Upscaler User Settings`** (`USFUpscalerUserSettings::Get()`): the player's upscaler choices, loaded from and saved to `GameUserSettings.ini`. Works with any Game User Settings class.
+- Same getters and setters as below, plus **`ApplyUpscalerSettings()`**, **`ApplyRayTracingSettings()`**, **`SaveUpscalerSettings()`**, **`ResetUpscalerSettingsToDefaults()`**.
+- **`ApplyAllSettings()`** / **`SaveAllSettings()`** *(static)*: apply / save the engine Game User Settings and the upscaler settings together, each once.
+- C++: **`ApplyProfileDefaults(Profile)`** copies a profile's Defaults into the settings (no apply / save); **`HasSavedSettings()`** is false on a player's first launch; **`DoesProjectUseLumen()`** tells whether the project itself uses Lumen.
+
+---
+
+## 💾 `USFUpscalerSettings` (optional Game User Settings class)
+
+- **`GetSFUpscalerSettings()`**: Returns the Game User Settings object when `GameUserSettingsClassName` is set to this class, null otherwise. Every getter and setter forwards to `USFUpscalerUserSettings`.
 - **`Set/GetUpscalerType`**, **`Set/GetUpscalerMode`**, **`Set/GetFrameGenerationMultiplier`**, **`Set/GetRayReconstructionEnabled`**, **`Set/GetDLSSPreset`**, **`Set/GetFSRVersion`**, **`ApplyUpscalerSettings()`**.
 - **`Set/GetLumenEnabled`** *(Off switches GI and reflections to screen space; On restores the project's own method)*, **`Set/GetHardwareRayTracingEnabled`**, **`ApplyRayTracingSettings()`**.
 - Standard **`Apply Settings`** also re-applies the upscaler, the lighting method and the runtime options of the Configuration Profile. All Game User Settings functions (resolution, scalability...) keep working.
 - **`Set To Defaults`** restores the engine defaults plus the **Defaults** category of the active profile.
-- C++: **`ApplyProfileDefaults(Profile)`** copies a profile's Defaults into the settings (no apply / save); **`HasSavedUpscalerSettings()`** is false on a player's first launch.
 - Console variables are set with `SetByCode` priority, above `DefaultEngine.ini` and device profiles (the console can still override them).
 
 ---
@@ -72,7 +81,7 @@ The active [Configuration Profile](configuration-profile.md) can hide rows (`Hid
 Properties are listed in [Configuration Profile](configuration-profile.md).
 
 - **`Apply Runtime Options Now`** *(editor button)*: applies the runtime options to the running editor or game.
-- C++: **`ApplyStartupOptions()`** (called once by the module at `PostEngineInit`), **`ApplyRuntimeOptions()`** (called by `ApplyUpscalerSettings`), **`ClampTSRScreenPercentage(Percentage)`**, **`GetFrameRateLimits()`**, **`IsOptionHidden(Option)`**.
+- C++: **`ApplyStartupOptions()`** (called once by the module at `PostEngineInit`), **`RunStartupCommands(World)`** (called once when the first level is ready), **`ApplyRuntimeOptions()`** (called by `ApplyUpscalerSettings`), **`ClampTSRScreenPercentage(Percentage)`**, **`GetFrameRateLimits()`**, **`IsOptionHidden(Option)`**.
 
 ## ⚙️ `USFUpscalerDeveloperSettings` (Project Settings > Plugins > SF Upscaler Toolkit)
 
@@ -90,7 +99,7 @@ Properties are listed in [Configuration Profile](configuration-profile.md).
 
 | `ESFDLSSPreset` | `ESFFSRVersion` |
 | :--- | :--- |
-| `Auto` (NVIDIA's pick per mode), `K` / `J` (transformer), `M` / `L` (DLSS 4.5 second generation transformer) | `Auto` (FSR 4 on RX 7000 / 9000, FSR 3 elsewhere), `FSR3` |
+| `Auto` (NVIDIA's pick per mode), `K` / `J` (transformer), `M` / `L` (DLSS 4.5 second generation transformer) | `Auto` (FSR 4 on supported Radeon GPUs, FSR 3 elsewhere), `FSR3` |
 
 NVIDIA has retired the CNN presets: every current DLSS preset is a transformer model.
 

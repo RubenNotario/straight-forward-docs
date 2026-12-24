@@ -1,6 +1,6 @@
 # SF Upscaler Toolkit - Configuration Profile
 
-The **Configuration Profile** (`USFUpscalerProfile`) is a Data Asset that gathers in one place the rendering options that normally live in `.ini` files or console commands: first-launch defaults, upscaler tuning, Lumen reflections, ray tracing, the layout of the settings menu and any extra console variable. Every option explains itself in its tooltip, and every category has a read-only **About** text.
+The **Configuration Profile** (`USFUpscalerProfile`) is a Data Asset that gathers in one place the rendering options that normally live in `.ini` files or console commands: first-launch defaults, upscaler tuning, Lumen reflections, ray tracing, the layout of the settings menu, any extra console variable and startup console commands. Every option explains itself in its tooltip, and every category has a read-only **About** text.
 
 ---
 
@@ -29,11 +29,11 @@ The **Configuration Profile** (`USFUpscalerProfile`) is a Data Asset that gather
 
 | Property | Effect |
 | :--- | :--- |
-| `DefaultUpscaler` | Upscaler selected on first launch (`None` = native resolution with the project anti-aliasing). Unsupported choices appear greyed out in the menu. |
+| `DefaultUpscaler` | Upscaler selected on first launch (`None` = native resolution with the project anti-aliasing). If the player's GPU cannot run it, the game renders at native resolution with TSR until the player picks another one. |
 | `DefaultUpscalerMode` | Quality mode for that upscaler. An upscaler with mode `Off` starts in `Quality`. |
 | `DefaultFrameGeneration` | Frame Generation multiplier. `Off` is recommended: it adds latency, let players opt in. |
 | `DefaultDLSSPreset` | DLSS model (`Auto` lets NVIDIA pick per mode). |
-| `DefaultFSRVersion` | `Auto` (FSR 4 on Radeon RX 7000 / 9000, FSR 3 elsewhere) or `FSR3`. |
+| `DefaultFSRVersion` | `Auto` (FSR 4 on supported Radeon GPUs, FSR 3 elsewhere) or `FSR3`. |
 | `bRunAutoDetectOnFirstLaunch` | Runs the hardware benchmark on first launch and applies the recommended scalability levels. |
 
 ---
@@ -45,7 +45,7 @@ The **Configuration Profile** (`USFUpscalerProfile`) is a Data Asset that gather
 | `MinScreenPercentage` / `MaxScreenPercentage` | Clamp the internal resolution of **Epic TSR** (25-100%). DLSS and FSR pick their own render scale per mode and are not clamped. |
 | `TSRHistoryScreenPercentage` | `r.TSR.History.ScreenPercentage` (100-200). 200 keeps detail sharper and more stable at a higher GPU and memory cost. Replaces the value set by the Anti-Aliasing quality level. |
 | `FSRSharpness` | `r.FidelityFX.FSR.Sharpness` (0-1). Around 0.2-0.4 brings back detail in Performance modes. Needs the AMD FSR plugin. |
-| `bAlwaysEnableLatencyReduction` | Keeps NVIDIA Reflex and AMD Anti-Lag 2 (`r.AMD.AntiLag2`) on even without Frame Generation. Off: they are only forced on while Frame Generation runs. |
+| `bAlwaysEnableLatencyReduction` | Keeps NVIDIA Reflex and AMD Anti-Lag 2 (`r.AMD.AntiLag2`) on even without Frame Generation. Off: they are only turned on while Frame Generation runs, and the previous state is restored afterwards. |
 
 > 💡 DLSS sharpness is not exposed: current NVIDIA DLSS plugins have no sharpness console variable.
 
@@ -77,7 +77,7 @@ These only take effect when **Support Hardware Ray Tracing** is enabled in Proje
 
 | Property | Effect |
 | :--- | :--- |
-| `HiddenOptions` | Rows `SFGraphicsSettingsWidget` never shows (e.g. Path Tracing). Hidden options keep their saved value; sections left empty disappear. |
+| `HiddenOptions` | Rows `SFGraphicsSettingsWidget` never shows (e.g. Lighting method for a game with baked lighting). Hidden options keep their saved value; sections left empty disappear. |
 | `FrameRateLimits` | Values offered by the Frame rate limit row (0 = Unlimited). Empty uses the built-in list: Unlimited, 30, 60, 90, 120, 144, 165, 240. |
 
 ---
@@ -85,6 +85,8 @@ These only take effect when **Support Hardware Ray Tracing** is enabled in Proje
 ## 🧰 Advanced
 
 `ExtraCVars` is a list of extra console variables (`CVar`, `Value`, `Startup Only (restart)`, `Note`), applied with the same priority as the named options. Tick **Startup Only** for variables the renderer reads once.
+
+`StartupCommands` **(restart)** is a list of console commands run once when the game starts, in order, as soon as the first level is ready (e.g. `DisableAllScreenMessages`). They are not run in the editor or Play In Editor, and commands Unreal strips from Shipping builds (`stat`, `show`...) do nothing there. The log shows each command in `LogSFUpscaler`.
 
 ---
 

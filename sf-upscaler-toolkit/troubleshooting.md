@@ -2,21 +2,9 @@
 
 ---
 
-### ❓ Calls do nothing
-**Solution:**
-`GameUserSettingsClassName` is not set. Add the ini line from **Installation & Setup** and restart the editor. The log shows a `LogSFUpscaler` warning in this case.
-
----
-
 ### ❓ `Is DLSS Supported` / `Is FSR Supported` returns false
 **Solution:**
 Enable the vendor plugin in your project. Hardware support is decided by the vendor plugin itself.
-
----
-
-### ❓ TSR did not change the resolution (older versions)
-**Solution:**
-Fixed in the current version: TSR now sets `r.AntiAliasingMethod 4` and the screen percentage of the selected mode.
 
 ---
 
@@ -38,6 +26,27 @@ With Frame Generation the game only renders part of the frames. The overlay show
 
 ---
 
+### ❓ The packaged game crashes with FSR on, at startup or after changing the resolution
+**Solution:**
+If the crash call stack shows `FFXD3D12Backend::GetAvailableVRAM`, it comes from the prebuilt AMD FSR plugin 4.1.1 on Unreal Engine 5.8.4. Rebuilding that plugin from its source fixes it (C++ project required):
+1. Copy the `FSR` folder from `Engine/Plugins/Marketplace` to your project's `Plugins` folder.
+2. In the copy, delete `Binaries` and `Intermediate`, and set `"Installed": false` in `FSR.uplugin`.
+3. Package the project again: Unreal compiles FSR against your engine version.
+
+---
+
+### ❓ The game crashes on exit after using DLSS Frame Generation with the FSR plugin also installed
+**Solution:**
+The AMD FSR plugin 4.1.1 writes to memory that belongs to NVIDIA Streamline while DLSS Frame Generation is on, even with FSR off. This plugin prevents it when Frame Generation is turned on from the settings menu or with `SetAndApplyFrameGeneration`. Do not turn DLSS Frame Generation on by other means (NVIDIA's own Blueprint nodes or `r.Streamline.DLSSG.Enable`) in a project that also has the FSR plugin.
+
+---
+
+### ❓ A red "NIS Error" message appears on screen when FSR is selected
+**Solution:**
+It comes from the NVIDIA **NIS** plugin, a spatial upscaler that is part of the DLSS download, warning that FSR is active. SF Upscaler Toolkit does not use NIS: disable that plugin in **Edit > Plugins**. The message never appears in Shipping builds.
+
+---
+
 ### ❓ Lighting method is locked on "Off (quality Low)"
 **Solution:**
 Unreal disables Lumen when Global illumination or Reflections are on Low. Raise both to Medium or above.
@@ -46,7 +55,7 @@ Unreal disables Lumen when Global illumination or Reflections are on Low. Raise 
 
 ### ❓ "Lumen (hardware RT)" is not offered
 **Solution:**
-Enable **Support Hardware Ray Tracing** in Project Settings > Rendering (`r.RayTracing=True`) and use a GPU with ray tracing support. Characters may look flat or tinted in mirror reflections: Lumen shades them from its surface cache, which has no cards for skeletal meshes.
+Enable **Support Hardware Ray Tracing** in Project Settings > Rendering (`r.RayTracing=True`) and use a GPU with ray tracing support. When the GPU supports it but the project does not, the description of **Lighting method** says so in game and the editor Output Log shows a `LogSFUpscaler` warning at startup. The plugin cannot turn it on by itself: the setting is read only once the renderer starts and needs the ray tracing shaders compiled with the project. Characters may look flat or tinted in mirror reflections: Lumen shades them from its surface cache, which has no cards for skeletal meshes.
 
 ---
 
@@ -58,7 +67,19 @@ A focused button consumes Tab for UI navigation. Untick **Is Focusable** on the 
 
 ### ❓ A menu option has no effect (e.g. Lighting method or Lumen)
 **Solution:**
-Older versions applied settings with a priority below `DefaultEngine.ini`, so project values silently won. Fixed: every option is now applied with `SetByCode` priority. Only the console can override it.
+Options are applied with `SetByCode` priority, above `DefaultEngine.ini` and device profiles. Only a value typed in the console (or your own code setting the same variable later) can override them: restart the game to clear console values.
+
+---
+
+### ❓ `r.ScreenPercentage` from my project is ignored
+**Solution:**
+The plugin controls the internal resolution: 100% with the upscaler off, the percentage of the selected mode otherwise. If your game has its own resolution scale option, apply it after `Apply Upscaler Settings`.
+
+---
+
+### ❓ Lighting method shows "Project default"
+**Solution:**
+Your project does not use Lumen (Project Settings > Rendering > Global Illumination / Reflections). The plugin never forces Lumen on: the row switches between the project's own method and screen space.
 
 ---
 
@@ -67,8 +88,8 @@ Older versions applied settings with a priority below `DefaultEngine.ini`, so pr
 The plugin only offers what the PC can run:
 - **NVIDIA DLSS:** needs the DLSS plugin and an NVIDIA GeForce RTX GPU.
 - **DLSS Frame Generation:** RTX 40 series or newer; x3 / x4 need an RTX 50 series.
-- **Ray Reconstruction:** needs DLSS plus hardware ray tracing (Lighting method: Lumen hardware RT).
-- **AMD FSR:** needs the FSR plugin; works on any modern GPU (FSR 4 on Radeon RX 7000 / 9000, FSR 3 elsewhere).
+- **Ray Reconstruction:** needs DLSS plus **Support Hardware Ray Tracing** in the project. Its effect shows with Lighting method on Lumen (hardware RT).
+- **AMD FSR:** needs the FSR plugin; works on any modern GPU (FSR 4 on Radeon RX 7000 / 9000, and RX 6000 with AMD plugin 4.1.2 or newer; FSR 3 elsewhere).
 - **Hardware ray tracing:** needs a GPU with ray tracing support, DirectX 12 and **Support Hardware Ray Tracing** in Project Settings.
 
 ---
