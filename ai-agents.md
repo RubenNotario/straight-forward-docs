@@ -1,6 +1,8 @@
 # Use the Plugins with Your AI Agent
 
-Claude Code, Cursor, Codex and the assistant of the Unreal Editor can set up SF plugins and call them from your own C++ or Blueprints, instead of writing the same system again. **SF Upscaler Toolkit** and **SF Steam Online Sessions** include a guide written for them.
+Your AI coding agent can set up SF plugins and call them from your own code, instead of writing the same system again. **SF Upscaler Toolkit** and **SF Steam Online Sessions** include a guide written for agents.
+
+> **Tested with Claude Code:** given only a feature request, a new agent found each plugin in a C++ project, read its guide and called the plugin from the project's code, which compiled. The guides are plain Markdown that other agents can read too, but we have not tested those.
 
 ---
 
