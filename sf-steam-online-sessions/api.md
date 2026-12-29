@@ -162,6 +162,38 @@ Subscribe to these event dispatchers in your Blueprints (using **Assign** or **B
 
 ---
 
+## 🧑‍💻 C++ Example
+
+Add `StraightForwardOnlineSessions`, `OnlineSubsystem` and `OnlineSubsystemUtils` to the project's `Build.cs`. The class that searches declares its handler as a `UFUNCTION`:
+
+```cpp
+// MyMenuWidget.h
+#include "SFOSMultiplayerSessionsSubsystem.h"
+
+UFUNCTION()
+void HandleSessionsFound(bool bWasSuccessful, const TArray<FBlueprintSessionResult>& Results);
+
+// MyMenuWidget.cpp
+USFOSMultiplayerSessionsSubsystem* Sessions = GetGameInstance()->GetSubsystem<USFOSMultiplayerSessionsSubsystem>();
+
+// Host: creates the session and opens the level
+Sessions->CreateSession(4, TEXT("/Game/Maps/Lobby"), TEXT("MyGameV1"));
+
+// Client: search, then join one of the results
+Sessions->OnFindSessionsCompleteEvent.AddUniqueDynamic(this, &UMyMenuWidget::HandleSessionsFound);
+Sessions->FindSessions(20, TEXT("MyGameV1"));
+
+void UMyMenuWidget::HandleSessionsFound(bool bWasSuccessful, const TArray<FBlueprintSessionResult>& Results)
+{
+	if (bWasSuccessful && Results.Num() > 0)
+	{
+		GetGameInstance()->GetSubsystem<USFOSMultiplayerSessionsSubsystem>()->JoinGameSession(Results[0]);
+	}
+}
+```
+
+---
+
 ## 💡 Testing & PIE Guidelines
 
 > [!IMPORTANT]

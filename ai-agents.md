@@ -1,13 +1,13 @@
 # Use the Plugins with Your AI Agent
 
-Claude Code, Cursor, Codex and the assistant of the Unreal Editor can set up, integrate and check SF plugins for you. **SF Upscaler Toolkit** and **SF Steam Online Sessions** include a guide written for them.
+Claude Code, Cursor, Codex and the assistant of the Unreal Editor can set up SF plugins and call them from your own C++ or Blueprints, instead of writing the same system again. **SF Upscaler Toolkit** and **SF Steam Online Sessions** include a guide written for them.
 
 ---
 
 ## 📘 What Is Included
 
 - **A guide inside each plugin** (`Skills/<plugin>/SKILL.md`): the steps to set it up, the usual mistakes and how to check the result.
-- **Commented headers** in `Source/<Module>/Public`: the exact API of the version you have installed.
+- **Full source code with commented headers** in `Source/<Module>/Public`: the exact API of the version you have installed. Every Blueprint node is also a public C++ function.
 - **This documentation in formats agents read:** add `.md` to the address of any page, use the index at `https://docs.sfsolidsystems.com/llms.txt`, or connect the documentation MCP server below.
 
 ---
@@ -31,6 +31,7 @@ An agent that only works with files can still edit the configuration and write C
 ```
 This project uses the plugin SF Steam Online Sessions, installed in the engine folder under
 Engine/Plugins/Marketplace. Find its Skills/sf-steam-online-sessions/SKILL.md and read it before you start.
+Use the plugin for multiplayer sessions. Do not write another session system.
 ```
 
 For the other plugin, use **SF Upscaler Toolkit** and `Skills/sf-upscaler-toolkit/SKILL.md`. You can also paste that text into the `AGENTS.md` or `CLAUDE.md` of your project so you only write it once.
@@ -52,6 +53,7 @@ In other agents, add the same address as an HTTP MCP server.
 ## 💬 Examples of What to Ask
 
 - "Set up SF Steam Online Sessions in this project and check the log to confirm that the configuration is right."
+- "Write a C++ menu widget that hosts, finds and joins sessions with SF Steam Online Sessions."
 - "Add a lobby with two maps using SF Steam Online Sessions, and test it with two players on LAN."
 - "Add the SF Upscaler Toolkit settings menu to my pause menu and hide the lighting method row."
 
