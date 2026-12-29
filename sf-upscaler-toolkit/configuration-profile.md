@@ -10,6 +10,11 @@ The **Configuration Profile** (`USFUpscalerProfile`) is a Data Asset that gather
 
 - Leave it empty to use **`DA_SFUpscaler_Default`** shipped with the plugin (`SFUpscaler/Settings`). It has every override off, so it changes nothing until you edit it.
 - To make your own: duplicate `DA_SFUpscaler_Default`, or **Content Browser > right click > Miscellaneous > Data Asset > SFUpscalerProfile**, then select it in Project Settings.
+- Without opening the editor, set it in `Config/DefaultGame.ini`:
+  ```ini
+  [/Script/SFUpscaler.SFUpscalerDeveloperSettings]
+  Profile=/Game/Settings/DA_MyProfile.DA_MyProfile
+  ```
 - **Packaging:** the selected profile and the default one are added to every cook automatically. No **Additional Asset Directories to Cook** entry is needed.
 
 ---

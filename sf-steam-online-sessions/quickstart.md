@@ -81,3 +81,7 @@ For games requiring custom search filters and arbitrary metadata:
    - `GetSessionCustomData(Result, "ServerName")` ➔ Display server name.
 4. Call `JoinGameSession(Result)` when the player clicks **Join**.
 
+
+---
+
+🤖 Working with an AI agent? See [Use the Plugins with Your AI Agent](../ai-agents.md).
