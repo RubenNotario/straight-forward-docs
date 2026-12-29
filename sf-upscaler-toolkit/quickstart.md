@@ -14,3 +14,7 @@ A complete graphics settings screen in a few minutes.
 > 💡 Prefer your own UI? Call `Set And Apply Upscaler Mode`, `Get Supported Modes` and the rest of `USFUpscalerLibrary` directly.
 
 > 💡 Open `Levels/HowToUse` in the plugin content and press Play: TAB shows / hides the menu. Use Standalone to test resolution, window mode and frame generation.
+
+---
+
+🤖 Working with an AI agent? See [Use the Plugins with Your AI Agent](../ai-agents.md).

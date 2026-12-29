@@ -1,6 +1,7 @@
 # Table of contents
 
 * [Welcome](README.md)
+* [Use with Your AI Agent](ai-agents.md)
 * [Help Center & Support](help-center.md)
 
 ## SF UPSCALER TOOLKIT

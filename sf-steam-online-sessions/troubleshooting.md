@@ -14,6 +14,7 @@ Common issues and solutions when working with Unreal Engine Online Subsystem & S
 ### ❓ `CreateSession` or `JoinGameSession` fails or does nothing
 **Solution:**
 - Filter the Output Log by **`LogSFSteamSessions`**: the plugin writes there why a request failed or was ignored.
+- When you press Play, the log says `Steam setup found in DefaultEngine.ini`, or warns about each part of the [configuration](installation-setup.md#project-and-engine-configuration) that is missing. `Online subsystem: NULL` means LAN sessions; it is normal in Play In Editor.
 - `the local player has no online id`: Steam is not running, or the user is not logged in.
 - `another create or join is still running`: a previous request has not finished. Disable the button until its event fires.
 - `Cannot travel to '...': the level does not exist`: check the level path and, in packaged builds, the list of maps to include.

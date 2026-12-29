@@ -57,6 +57,25 @@ The active [Configuration Profile](configuration-profile.md) can hide rows (`Hid
 
 ---
 
+## 🧑‍💻 C++ Example
+
+Add `SFUpscaler` to the project's `Build.cs`, and `UMG` to create the menu:
+
+```cpp
+#include "SFGraphicsSettingsWidget.h"
+#include "SFUpscalerLibrary.h"
+
+// The included menu. SettingsMenuClass is a TSubclassOf<USFGraphicsSettingsWidget> set to your menu widget
+CreateWidget<USFGraphicsSettingsWidget>(PlayerController, SettingsMenuClass)->AddToViewport();
+
+// Or your own UI: offer what this machine supports, then apply and save the choice
+const TArray<ESFUpscalerType> Upscalers = USFUpscalerLibrary::GetSupportedUpscalers();
+const TArray<ESFUpscalerMode> Modes = USFUpscalerLibrary::GetSupportedModes(ESFUpscalerType::TSR);
+USFUpscalerLibrary::SetAndApplyUpscalerMode(ESFUpscalerType::TSR, ESFUpscalerMode::Quality);
+```
+
+---
+
 ## 💾 `USFUpscalerUserSettings` (player settings, no setup)
 
 - **`Get SF Upscaler User Settings`** (`USFUpscalerUserSettings::Get()`): the player's upscaler choices, loaded from and saved to `GameUserSettings.ini`. Works with any Game User Settings class.
