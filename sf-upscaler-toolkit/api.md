@@ -51,6 +51,7 @@ The active [Configuration Profile](configuration-profile.md) can hide rows (`Hid
 - **`SetAndApplyUpscalerMode(Type, Mode)`**, **`SetAndApplyFrameGeneration(Multiplier)`**, **`SetAndApplyRayReconstruction(bEnabled)`**, **`SetAndApplyFSRVersion(Version)`**, **`SetAndApplyDLSSPreset(Preset)`**, **`SetAndApplyHardwareRayTracing(bEnabled)`**: set, apply and save.
 - **`IsDLSSSupported()`**, **`IsFSRSupported()`**, **`IsFSR4Supported()`**, **`IsFrameGenerationSupported()`**, **`IsRayReconstructionSupported()`**, **`IsHardwareRayTracingSupported()`**, **`IsHardwareRayTracingSupportedByGPU()`**, **`IsHardwareRayTracingDisabledByProject()`** *(bool)*.
 - **`IsUpscalerModeSupported(Type, Mode)`**, **`IsFrameGenerationModeSupported(Multiplier)`** *(bool)*.
+- **`IsFrameGenerationRestartRequired()`** *(bool)*: the selected Frame Generation only starts after restarting the game (exclusive fullscreen with the NVIDIA and AMD plugins both installed). The included menu shows it as "(restart)".
 - **`GetSupportedUpscalers()`**, **`GetSupportedModes(Type)`**, **`GetSupportedFrameGeneration(Type)`**: ready-made option lists for your own menus.
 - **`SetPathTracingPreview(bEnabled)`**, **`IsPathTracingPreviewEnabled()`**, **`IsPathTracingSupported()`**: shows the path tracer in the game viewport for screenshots and comparisons (not real time, not saved). Not part of the menu.
 

@@ -20,6 +20,12 @@ Only the multipliers the GPU and driver support are listed (multi frame generati
 
 ---
 
+### ❓ Frame Generation shows "(restart)" in the menu
+**Solution:**
+Only one vendor can generate frames for a window at a time. When the NVIDIA DLSS and AMD FSR plugins are both installed, SF Upscaler Toolkit gives the game window to the selected upscaler, with a brief pause and no restart. That is not possible in **exclusive fullscreen**: the choice is saved and Frame Generation starts the next time the game runs, or as soon as you switch to windowed or borderless and select it again. `Is Frame Generation Restart Required` returns true in that case, for your own menus.
+
+---
+
 ### ❓ The FPS counter does not match the NVIDIA / AMD overlay
 **Solution:**
 With Frame Generation the game only renders part of the frames. The overlay shows the frames presented on screen first (the vendor overlay number) and the rendered ones below. Without Frame Generation both should match.
