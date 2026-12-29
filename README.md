@@ -11,6 +11,7 @@ Straight Forward Solid Systems is built on a core principle: **solving common ga
 - 🎯 **Focused & Lightweight:** Each plugin does one job and does it exceptionally well.
 - 🔌 **Plug & Play:** Designed for rapid integration into any Unreal Engine C++ or Blueprint project.
 - 🛠️ **Production Ready:** Clean C++ code with full Blueprint exposure and zero bloat.
+- 🤖 **Built for You and Your AI Agent:** SF Upscaler Toolkit and SF Steam Online Sessions come with readable source, a public API and a guide agents can follow, so your agent can use the plugin instead of building the same system again. See [Use the Plugins with Your AI Agent](ai-agents.md).
 
 ---
 
