@@ -1,6 +1,6 @@
 # SF Steam Online Sessions - Installation & Setup
 
-Follow these steps to install and configure **Straight Forward Steam Sessions** in your Unreal Engine project.
+Follow these steps to install and configure **SF Steam Online Sessions** in your Unreal Engine project.
 
 ---
 
@@ -9,7 +9,7 @@ Follow these steps to install and configure **Straight Forward Steam Sessions** 
 1. Acquire the plugin on **Fab** (Epic Games Launcher).
 2. Click **Install to Engine** and select your desired Unreal Engine version.
 3. Open your Unreal Engine project and navigate to **Edit > Plugins**.
-4. Search for **Straight Forward Steam Sessions** and check **Enabled**.
+4. Search for **SF Steam Online Sessions** and check **Enabled**.
 5. Restart the editor when prompted.
 
 ---
@@ -19,26 +19,29 @@ Follow these steps to install and configure **Straight Forward Steam Sessions** 
 If installing from a standalone ZIP or repository build:
 
 1. Create a `Plugins/` folder in your project root directory if it does not exist.
-2. Copy the `StraightForwardOnlineSessions` folder into `YourProject/Plugins/`:
+2. Extract the ZIP and copy its `SFSessions` folder into `YourProject/Plugins/`:
    ```
    YourProject/
    └── Plugins/
-       └── StraightForwardOnlineSessions/
+       └── SFSessions/
+           ├── StraightForwardOnlineSessions.uplugin
+           ├── Content/
+           └── Source/
    ```
-3. Regenerate Visual Studio project files (if using C++) and launch the editor.
-4. Verify the plugin is enabled in **Edit > Plugins > Multiplayer > Straight Forward Steam Sessions**.
-5. Make sure the engine plugins **Online Subsystem**, **Online Subsystem Steam** and **Steam Sockets** are enabled.
+3. The ZIP contains source code, so the project must be a **C++ project** (add any C++ class to a Blueprint project to convert it) and Visual Studio must be installed. Regenerate the project files and launch the editor; accept when it asks to build the missing modules.
+4. Verify the plugin is enabled in **Edit > Plugins > Multiplayer > SF Steam Online Sessions**.
+5. The engine plugins it needs (**Online Subsystem**, **Online Subsystem Utils**, **Online Subsystem Steam** and **Steam Sockets**) are enabled automatically with it.
 
 ---
 
 ## ⚙️ Project & Engine Configuration
 
-Ensure Steam Online Subsystem and SteamSockets are configured in your project's `Config/DefaultEngine.ini`:
+Add this to your project's `Config/DefaultEngine.ini` and restart the editor:
 
 ```ini
 [/Script/Engine.GameEngine]
 !NetDriverDefinitions=ClearArray
-+NetDriverDefinitions=(DefName="GameNetDriver",DriverClassName="/Script/SteamSockets.SteamSocketsNetDriver",FallbackDriverClassName="/Script/OnlineSubsystemUtils.IpNetDriver")
++NetDriverDefinitions=(DefName="GameNetDriver",DriverClassName="/Script/SteamSockets.SteamSocketsNetDriver",DriverClassNameFallback="/Script/OnlineSubsystemUtils.IpNetDriver")
 
 [OnlineSubsystem]
 DefaultPlatformService=Steam
@@ -78,6 +81,6 @@ PublicDependencyModuleNames.AddRange(new string[] {
 > [!NOTE]
 > **Platform:** the runtime module is restricted to **Win64** (`PlatformAllowList`), because it links against Steamworks.
 
-1. Add every level (Menu, Lobby, Gameplay) to **Project Settings > Packaging > List of maps to include in a packaged build**, otherwise `ServerTravel` fails in packaged builds.
-2. Enable **Use Seamless Travel** in your lobby / gameplay Game Modes.
+1. Add every level (Menu, Lobby, Gameplay) to **Project Settings > Packaging > List of maps to include in a packaged build**, otherwise the level travel fails in packaged builds (the log says `Cannot travel to '...': the level does not exist`).
+2. Seamless travel needs no setup: the plugin enables it on the active Game Mode before moving the players to another level.
 3. The **Steam client must be running** when the packaged game starts. For development with AppID 480 (Spacewar), place a `steam_appid.txt` containing `480` next to the packaged executable (`Binaries/Win64/`). Replace `480` with your own Steam App ID (ini and txt) for release. Without Steam, the game falls back to LAN sessions.

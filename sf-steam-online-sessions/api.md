@@ -47,7 +47,7 @@ Clean configuration struct for creating sessions.
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | **`MaxPlayers`** | `int32` | `4` | Maximum number of allowed players in the session. |
-| **`MapPath`** | `FString` | `""` | Optional map URL/path to launch via ServerTravel upon creation. |
+| **`MapPath`** | `FString` | `""` | Optional level path (e.g. `/Game/Maps/LobbyMap`) opened as a listen server when the session is created. If empty, the player stays in the current level. |
 | **`ProjectID`** | `FString` | `"StraightForwardMultiplayerV1"` | Unique identifier to isolate matchmaking between different projects. |
 | **`CustomData`** | `TMap<FString, FString>` | `Empty` | Key-value pairs advertised to Steam (e.g. `"ServerName"`, `"GameMode"`). |
 
@@ -66,6 +66,9 @@ Configuration struct for querying Steam sessions.
 
 ## 🛠️ Main Subsystem Functions
 
+> [!NOTE]
+> **Requests in progress:** only one create or join runs at a time; a second one is ignored (with a warning in the log) until the first finishes. Searches are queued: a new search waits for the running one, and if several public searches are waiting only the last one runs. Each finished request fires its event once.
+
 ### `CreateSessionFromDataAsset`
 Creates a Steam multiplayer session using the provided Data Asset configuration and travels to `LobbyLevel`.
 - **`SessionConfig`** *(USFSteamSessionDataAsset\*)*: The Data Asset containing map and mode definitions.
@@ -75,7 +78,7 @@ Creates a Steam multiplayer session using the provided Data Asset configuration 
 - **`AdditionalCustomData`** *(TMap<FString, FString>, advanced)*: Optional runtime key-value pairs (e.g. Server Name).
 
 ### `StartMatchFromCurrentSession`
-Called by the Host in the Lobby. Automatically retrieves the map selected at session creation and executes seamless `ServerTravel` (`?listen`) to transition all players to the gameplay arena.
+Called by the Host in the Lobby. Retrieves the map selected at session creation and moves all players to it with seamless travel.
 - **`SessionConfig`** *(USFSteamSessionDataAsset\*)*
 
 ### `StartMatchFromDataAsset`
@@ -84,7 +87,7 @@ Allows the Host to dynamically switch and travel to any specific map index from 
 - **`GameplayLevelIndex`** *(int32, default=0)*
 
 ### `CreateSession`
-Standard function to host a session directly without Data Assets.
+Standard function to host a session directly without Data Assets. If the player is still in another session, it leaves that one first (this also applies to the other create functions).
 - **`MaxPlayers`** *(int32, default=4)*
 - **`MapPath`** *(FString, default="")*
 - **`ProjectID`** *(FString, default="StraightForwardMultiplayerV1")*
@@ -103,20 +106,20 @@ Searches for available public online sessions matching specific search settings 
 - **`SearchSettings`** *(FSFSteamSearchSettings)*
 
 ### `FindFriendSessions`
-Searches exclusively for active sessions hosted by the local player's Steam friends.
+Searches exclusively for the sessions that the local player's online Steam friends are in. Needs Steam: on LAN the event fires with `false`.
 
 ### `JoinGameSession`
-Connects the local player to a selected session from search results.
+Joins a session from the search results and travels to its host. If the player is still in another session, leaves it first. Accepted Steam invites use this function automatically.
 - **`SessionResult`** *(FBlueprintSessionResult)*: The target session result.
 
 ### `ShowFriendInviteUI`
-Opens the native Steam Overlay friend invitation modal (1-click invitation).
+Opens the native Steam Overlay friend invitation dialog. Call it after creating or joining a session; without one it does nothing and logs a warning.
 
 ### `DestroySession`
-Destroys the active multiplayer session and cleanly unbinds networking handles.
+Leaves the active session (or closes it, on the host) and fires `OnDestroySessionCompleteEvent`. It does not change level: open your menu from that event. A client that loses the connection to its host leaves the session automatically, without firing the event.
 
 ### `ChangeSessionLevel`
-Executes server travel (`?listen`) to switch maps for the server and all connected clients. It only acts on the server (listen host).
+Moves the host and all connected clients to another level with seamless travel. It only acts on the host; calls on a client are ignored. If the level does not exist (or was not packaged) it logs an error and nobody travels.
 - **`MapPath`** *(FString)*: Path to the target level.
 
 **Travel indicator pattern (demo):** nothing is shown while the map loads, so the sample tells every player first:
@@ -136,12 +139,12 @@ Executes server travel (`?listen`) to switch maps for the server and all connect
 ### Search Result Helpers (for Server Browsers)
 - **`GetSessionHostName(FBlueprintSessionResult)`**: Returns the host player's Steam username.
 - **`GetSessionPing(FBlueprintSessionResult)`**: Returns connection ping in ms.
-- **`GetSessionPlayerCount(FBlueprintSessionResult, OutCurrent, OutMax)`**: Returns active and maximum player capacities.
+- **`GetSessionPlayerCount(FBlueprintSessionResult, OutCurrent, OutMax)`**: Returns the current and maximum number of players. On Steam it reads the current members of the lobby.
 - **`GetSessionCustomData(FBlueprintSessionResult, Key)`**: Retrieves a specific custom string published by the host in `CustomData`.
 - **`GetAllSessionCustomData(FBlueprintSessionResult)`**: Returns the entire `TMap<FString, FString>` of custom metadata for the session.
 
 ### Steam Profile Helpers
-- **`GetSteamAvatar(APlayerState* PlayerState)`**: Returns a `UTexture2D*` containing the player's Steam profile picture, cached and protected against Garbage Collection. Returns `null` when the active Online Subsystem is not Steam (e.g. LAN fallback).
+- **`GetSteamAvatar(APlayerState* PlayerState)`**: Returns a `UTexture2D*` containing the player's Steam profile picture, cached and protected against Garbage Collection. Returns `null` when the active Online Subsystem is not Steam (e.g. LAN fallback) and while Steam is still downloading the picture: call it again a moment later (the demo refreshes its player list every second).
 
 ---
 
@@ -170,6 +173,8 @@ Subscribe to these event dispatchers in your Blueprints (using **Assign** or **B
 
 > [!NOTE]
 > **LAN Fallback:**
-> When Steam is not running, the engine falls back to the `NULL` Online Subsystem. The plugin detects it and creates / searches **LAN** sessions automatically, so two Standalone instances on the same network can still host and join (Steam-only features such as invites and avatars are unavailable).
+> When Steam is not running, the engine falls back to the `NULL` Online Subsystem. The plugin detects it and creates / searches **LAN** sessions automatically, so two instances on the same network, or on the same PC, can still host and join (Steam-only features such as invites and avatars are unavailable).
+>
+> **Two players in the editor:** in the Play menu set **Number of Players** to `2` and **Net Mode** to **Play Standalone**, then host in one window and join from the other. Do not use *Play As Listen Server* or *Play As Client*: they connect the players before your menu creates the session.
 
 

@@ -20,7 +20,7 @@ The most organized and extensible workflow for production games with multiple ma
 ### 2. Host the Session (Main Menu)
 1. In your Main Menu widget, call `Get SFOSMultiplayerSessionsSubsystem` ➔ `CreateSessionFromDataAsset`.
 2. Connect your `DA_SteamSessionConfig`, `MaxPlayers` (from UI), `SelectedGameMode` (from ComboBox), and `SelectedGameplayLevelIndex` (from ComboBox).
-3. The subsystem automatically registers metadata and executes `ServerTravel` to your `LobbyLevel`.
+3. The subsystem registers the metadata and opens your `LobbyLevel` as a listen server. You do not need to open the level yourself.
 
 ### 3. Display Info & Start Game (Lobby)
 1. **Show Match Info (Host & Clients):**
@@ -47,7 +47,11 @@ For casual/co-op games where players only want to host and invite Steam friends:
 1. In your Main Menu UI Blueprint, get the subsystem:
    - `Get Game Instance` ➔ `Get SFOSMultiplayerSessionsSubsystem`.
 2. Call `CreateSession(MaxPlayers = 4, MapPath = "/Game/Maps/LobbyMap")`.
-3. When the session is created, call `ShowFriendInviteUI()` to open the native Steam Overlay invite dialog immediately!
+3. The plugin opens `LobbyMap` as soon as the session is created. In that level (its `BeginPlay`, or an "Invite" button) call `ShowFriendInviteUI()` to open the native Steam Overlay invite dialog.
+4. A friend who accepts the invite joins automatically: the plugin leaves any session they were in and travels to the host.
+
+> [!NOTE]
+> Do not call `ShowFriendInviteUI` directly from `OnCreateSessionCompleteEvent`: at that moment the host is still loading the lobby, and a friend who accepts at once could not connect yet.
 
 ### 2. Joining Friends
 1. Call `FindFriendSessions()`.
@@ -64,7 +68,7 @@ For games requiring custom search filters and arbitrary metadata:
 1. In Blueprint, drag out `CreateSessionWithSettings` from `SFOSMultiplayerSessionsSubsystem`.
 2. Right-click the `Settings` pin and choose **Split Struct Pin**.
 3. In the `CustomData` map pin, add your custom parameters:
-   - `"ServerName"` ➔ `"Ruben's Arena"`
+   - `"ServerName"` ➔ `"My Arena"`
    - `"Difficulty"` ➔ `"Hardcore"`
 
 ### 2. Searching & Filtering
