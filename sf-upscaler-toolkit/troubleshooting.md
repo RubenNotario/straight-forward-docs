@@ -16,7 +16,13 @@ Play In Editor renders inside the editor viewport, which keeps its own resolutio
 
 ### ❓ A Frame Generation multiplier is missing
 **Solution:**
-Only the multipliers the GPU and driver support are listed (multi frame generation needs newer RTX GPUs). Unsupported rows are disabled instead of failing.
+Only the multipliers the GPU and driver support are listed (multi frame generation needs newer RTX GPUs). Unsupported rows are disabled instead of failing. A saved multiplier the PC cannot reach is lowered to the highest supported one.
+
+---
+
+### ❓ The menu shows FSR or TSR, but I had saved DLSS
+**Solution:**
+The PC cannot run DLSS now (another GPU, or an old driver). The plugin then uses AMD FSR, or Epic TSR when FSR is not available, and writes it to `LogSFUpscaler`. The same applies to the default upscaler of the configuration profile.
 
 ---
 
@@ -95,7 +101,7 @@ The plugin only offers what the PC can run:
 - **NVIDIA DLSS:** needs the DLSS plugin and an NVIDIA GeForce RTX GPU.
 - **DLSS Frame Generation:** RTX 40 series or newer; x3 / x4 need an RTX 50 series.
 - **Ray Reconstruction:** needs DLSS plus **Support Hardware Ray Tracing** in the project. Its effect shows with Lighting method on Lumen (hardware RT).
-- **AMD FSR:** needs the FSR plugin; works on any modern GPU (FSR 4 on Radeon RX 7000 / 9000, and RX 6000 with AMD plugin 4.1.2 or newer; FSR 3 elsewhere).
+- **AMD FSR:** needs the FSR plugin and a game running on **DirectX 12**; works on any modern GPU (FSR 4 on Radeon RX 7000 / 9000, and RX 6000 with AMD plugin 4.1.2 or newer; FSR 3 elsewhere).
 - **Hardware ray tracing:** needs a GPU with ray tracing support, DirectX 12 and **Support Hardware Ray Tracing** in Project Settings.
 
 ---

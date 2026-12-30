@@ -41,7 +41,7 @@ The active [Configuration Profile](configuration-profile.md) can hide rows (`Hid
 | Graphics | Effects | Post processing, Effects, Foliage, Shading |
 | Upscaling | Upscaler | Upscaler |
 | Upscaling | NVIDIA DLSS | Quality mode, DLSS preset, Ray Reconstruction, Frame Generation |
-| Upscaling | AMD FSR | Quality mode, FSR version, Frame Generation |
+| Upscaling | AMD FSR | Quality mode, FSR version *(only on GPUs that support FSR 4)*, Frame Generation |
 | Upscaling | Epic TSR | Quality mode |
 
 ---

@@ -9,7 +9,7 @@
 - 🖥️ **Ready-made Settings Menu:** `USFGraphicsSettingsWidget` builds a PC-game style options screen with tabs (Display, Graphics, Upscaling), titled sections and one `< value >` row per setting. Style it, no Blueprint code needed.
 - 🧭 **Clear Upscaling Tab:** only the options of the selected upscaler are listed, under its own section (NVIDIA DLSS, AMD FSR or Epic TSR). Anti-aliasing is greyed out while an upscaler replaces it.
 - ⚙️ **Every Typical Option:** window mode, resolution, VSync, frame rate limit, quality preset (Low to Cinematic) and the 10 Unreal scalability groups, plus Auto Detect (hardware benchmark) and Reset to Defaults.
-- 🖼️ **One API, Three Upscalers:** `SetAndApplyUpscalerMode(Type, Mode)` for TSR, DLSS and FSR, including Native AA (DLAA).
+- 🖼️ **One API, Three Upscalers:** `SetAndApplyUpscalerMode(Type, Mode)` for TSR, DLSS and FSR, including Native AA (called DLAA with NVIDIA DLSS).
 - ✨ **NVIDIA Ray Reconstruction and Multi Frame Generation:** only the multipliers the GPU supports are offered, and Reflex is enabled automatically.
 - 🧠 **DLSS Preset:** pick the DLSS AI model (Auto, or transformer presets K, J and the DLSS 4.5 second generation M, L).
 - 💡 **Lighting Method:** Off (screen space), Lumen (software) or Lumen (hardware ray tracing), switched at runtime. Locked to Off while Global illumination or Reflections are on Low, the same rule Unreal applies.
