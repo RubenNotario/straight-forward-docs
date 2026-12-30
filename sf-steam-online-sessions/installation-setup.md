@@ -42,6 +42,8 @@ Add this to your project's `Config/DefaultEngine.ini` and restart the editor:
 [/Script/Engine.GameEngine]
 !NetDriverDefinitions=ClearArray
 +NetDriverDefinitions=(DefName="GameNetDriver",DriverClassName="/Script/SteamSockets.SteamSocketsNetDriver",DriverClassNameFallback="/Script/OnlineSubsystemUtils.IpNetDriver")
++NetDriverDefinitions=(DefName="BeaconNetDriver",DriverClassName="/Script/OnlineSubsystemUtils.IpNetDriver",DriverClassNameFallback="/Script/OnlineSubsystemUtils.IpNetDriver")
++NetDriverDefinitions=(DefName="DemoNetDriver",DriverClassName="/Script/Engine.DemoNetDriver",DriverClassNameFallback="/Script/Engine.DemoNetDriver")
 
 [OnlineSubsystem]
 DefaultPlatformService=Steam
@@ -54,6 +56,8 @@ bInitServerOnClient=true
 [/Script/SteamSockets.SteamSocketsNetDriver]
 NetConnectionClassName="/Script/SteamSockets.SteamSocketsNetConnection"
 ```
+
+`ClearArray` removes every net driver definition, so the `BeaconNetDriver` and `DemoNetDriver` lines put back Unreal's defaults (beacons and replays). If your project or another plugin defines its own net drivers, add those after it too.
 
 ---
 
